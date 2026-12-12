@@ -6,11 +6,14 @@
     "#7c8cff", "#ef6f9b", "#4cc9c0", "#c4e07a",
     "#d4a0ff", "#ffb45e", "#6ad1ff", "#f28d8d"
   ];
-  const PICK_MS = 15000;
+  const SPIN_SPEEDS = {
+    slow: 7600,
+    normal: 5200,
+    fast: 2800
+  };
   const STORAGE_KEY = "ruleta-draft-v1";
   const TAU = Math.PI * 2;
   const BASE_TITLE = "Ruleta Draft";
-  const SAMPLE = ["Ana", "Luis", "Beatriz", "Carlos", "Diana", "Pedro", "Elena", "Mateo"];
 
   const canvas = document.getElementById("wheel");
   const wrap = document.getElementById("wheelWrap");
@@ -30,6 +33,11 @@
   const timerBar = document.getElementById("timerBar");
   const choices = document.getElementById("choices");
   const soundBtn = document.getElementById("soundBtn");
+  const spinSpeedSelect = document.getElementById("spinSpeedSelect");
+  const choiceTimeNumber = document.getElementById("choiceTimeNumber");
+  const choiceTimeUnit = document.getElementById("choiceTimeUnit");
+  const choiceTimeStep = document.getElementById("choiceTimeStep");
+  const choiceTimeFooter = document.getElementById("choiceTimeFooter");
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -53,6 +61,10 @@
   let lastTickIndex = -1;
   let lastTickAt = 0;
   let lastBeepSecond = 99;
+  let spinSpeed = "normal";
+  let pickMs = 15000;
+  let choiceTimeValue = 15;
+  let choiceTimeUnitValue = "seconds";
 
   function normalize(angle) {
     return ((angle % TAU) + TAU) % TAU;
@@ -280,7 +292,9 @@
     document.getElementById("shuffleBtn").disabled = isLocked() || remaining.length < 2;
     document.getElementById("sortBtn").disabled = isLocked() || remaining.length < 2;
     document.getElementById("clearBtn").disabled = isLocked();
-    document.getElementById("sampleBtn").disabled = isLocked();
+    spinSpeedSelect.disabled = isLocked();
+    choiceTimeNumber.disabled = isLocked();
+    choiceTimeUnit.disabled = isLocked();
     namesInput.disabled = isLocked();
     document.getElementById("undoBtn").disabled = isLocked() || teams.length === 0;
     document.getElementById("resetBtn").disabled = isLocked() || teams.length === 0;
@@ -355,6 +369,10 @@
         teams,
         rotation,
         soundOn,
+        spinSpeed,
+        choiceTimeSeconds: pickMs / 1000,
+        choiceTimeValue,
+        choiceTimeUnit: choiceTimeUnitValue,
         pick
       }));
     } catch (error) {
@@ -377,6 +395,18 @@
       }
       if (typeof data.rotation === "number") rotation = data.rotation;
       if (typeof data.soundOn === "boolean") soundOn = data.soundOn;
+      if (Object.hasOwn(SPIN_SPEEDS, data.spinSpeed)) spinSpeed = data.spinSpeed;
+      if (Number.isFinite(data.choiceTimeValue) && data.choiceTimeValue > 0 &&
+          ["seconds", "minutes", "hours"].includes(data.choiceTimeUnit)) {
+        choiceTimeValue = data.choiceTimeValue;
+        choiceTimeUnitValue = data.choiceTimeUnit;
+        pickMs = choiceTimeValue * unitToMs(choiceTimeUnitValue);
+      } else if (Number.isFinite(data.choiceTimeSeconds) && data.choiceTimeSeconds > 0) {
+        pickMs = data.choiceTimeSeconds * 1000;
+        const derived = deriveChoiceTime(pickMs);
+        choiceTimeValue = derived.value;
+        choiceTimeUnitValue = derived.unit;
+      }
       return data.pick || null;
     } catch (error) {
       return null;
@@ -386,6 +416,49 @@
   function updateSoundButton() {
     soundBtn.textContent = soundOn ? "Con sonido" : "Sin sonido";
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+
+  function updateChoiceTimeText() {
+    const label = formatChoiceTime(choiceTimeValue, choiceTimeUnitValue);
+    choiceTimeStep.textContent = `Esa persona elige en ${label}.`;
+    choiceTimeFooter.textContent = label;
+    timerNumber.textContent = String(Math.ceil(pickMs / 1000));
+  }
+
+  function unitToMs(unit) {
+    if (unit === "minutes") return 60 * 1000;
+    if (unit === "hours") return 60 * 60 * 1000;
+    return 1000;
+  }
+
+  function deriveChoiceTime(ms) {
+    if (ms % (60 * 60 * 1000) === 0) {
+      return { value: ms / (60 * 60 * 1000), unit: "hours" };
+    }
+    if (ms % (60 * 1000) === 0) {
+      return { value: ms / (60 * 1000), unit: "minutes" };
+    }
+    return { value: ms / 1000, unit: "seconds" };
+  }
+
+  function formatChoiceTime(value, unit) {
+    const labels = {
+      seconds: value === 1 ? "segundo" : "segundos",
+      minutes: value === 1 ? "minuto" : "minutos",
+      hours: value === 1 ? "hora" : "horas"
+    };
+    return `${value} ${labels[unit]}`;
+  }
+
+  function applyChoiceTime() {
+    const value = Number(choiceTimeNumber.value);
+    if (!Number.isFinite(value) || value < 1) return;
+    choiceTimeValue = Math.min(999, Math.floor(value));
+    choiceTimeUnitValue = choiceTimeUnit.value;
+    pickMs = choiceTimeValue * unitToMs(choiceTimeUnitValue);
+    choiceTimeNumber.value = String(choiceTimeValue);
+    updateChoiceTimeText();
+    save();
   }
 
   function spin() {
@@ -401,7 +474,8 @@
     const within = 0.18 + (randInt(1000) / 1000) * 0.64;
     const from = rotation;
     const to = rotationToLand(from, target, count, within);
-    const duration = reduceMotion ? 280 : 5200 + randInt(900);
+    const baseDuration = SPIN_SPEEDS[spinSpeed];
+    const duration = reduceMotion ? 280 : baseDuration + randInt(900);
     const start = performance.now();
     spinning = true;
     highlightIndex = -1;
@@ -431,7 +505,7 @@
       setStatus(`Salió ${remaining[landed].name}.`);
       document.title = BASE_TITLE;
       renderControls();
-      window.setTimeout(() => openPicker(landed, PICK_MS), reduceMotion ? 0 : 420);
+      window.setTimeout(() => openPicker(landed, pickMs), reduceMotion ? 0 : 420);
     }
 
     requestAnimationFrame(frame);
@@ -471,7 +545,7 @@
   function renderTimer(msLeft) {
     const safe = Math.max(0, msLeft);
     const seconds = Math.ceil(safe / 1000);
-    const fraction = Math.max(0, Math.min(1, safe / PICK_MS));
+    const fraction = Math.max(0, Math.min(1, safe / pickMs));
     timerNumber.textContent = String(seconds);
     timerNumber.classList.toggle("urgent", seconds <= 5);
     timerBar.style.transform = `scaleX(${fraction})`;
@@ -584,19 +658,6 @@
     refresh({ write: true });
   }
 
-  function loadSample() {
-    if (isLocked()) return;
-    if (teams.length > 0 || remaining.length > 0) {
-      const ok = window.confirm("Se reemplaza la lista actual y se reinicia el draft.");
-      if (!ok) return;
-    }
-    teams = [];
-    remaining = SAMPLE.map((name) => ({ name }));
-    highlightIndex = -1;
-    setStatus("Lista de ejemplo lista. Gira la ruleta.");
-    refresh({ write: true });
-  }
-
   function clearAll() {
     if (isLocked()) return;
     if (remaining.length === 0 && teams.length === 0) return;
@@ -691,6 +752,18 @@
 
   namesInput.addEventListener("input", onInput);
   namesInput.addEventListener("paste", onPaste);
+  spinSpeedSelect.addEventListener("change", () => {
+    spinSpeed = spinSpeedSelect.value;
+    save();
+  });
+  choiceTimeNumber.addEventListener("input", applyChoiceTime);
+  choiceTimeNumber.addEventListener("change", () => {
+    if (!choiceTimeNumber.value || Number(choiceTimeNumber.value) < 1) {
+      choiceTimeNumber.value = "1";
+    }
+    applyChoiceTime();
+  });
+  choiceTimeUnit.addEventListener("change", applyChoiceTime);
   hub.addEventListener("click", spin);
   canvas.addEventListener("click", (event) => {
     if (resolving) return;
@@ -730,7 +803,6 @@
   document.getElementById("spinSide").addEventListener("click", spin);
   document.getElementById("shuffleBtn").addEventListener("click", shuffle);
   document.getElementById("sortBtn").addEventListener("click", sortNames);
-  document.getElementById("sampleBtn").addEventListener("click", loadSample);
   document.getElementById("clearBtn").addEventListener("click", clearAll);
   document.getElementById("undoBtn").addEventListener("click", undo);
   document.getElementById("resetBtn").addEventListener("click", resetDraft);
@@ -755,6 +827,10 @@
 
   const pendingPick = load();
   updateSoundButton();
+  spinSpeedSelect.value = spinSpeed;
+  choiceTimeNumber.value = String(choiceTimeValue);
+  choiceTimeUnit.value = choiceTimeUnitValue;
+  updateChoiceTimeText();
   writeTextarea();
   if (remaining.length >= 2) setStatus("Clic en la ruleta o Ctrl+Enter para girar.");
   renderTeams();

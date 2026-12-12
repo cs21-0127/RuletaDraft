@@ -26,7 +26,7 @@
   <ol class="steps">
     <li>Escribe los participantes.</li>
     <li>Gira la ruleta.</li>
-    <li>Esa persona elige en 15 segundos.</li>
+    <li id="choiceTimeStep">Esa persona elige en 15 segundos.</li>
     <li>Se forma el dúo y se repite.</li>
   </ol>
 
@@ -43,15 +43,17 @@
     </section>
 
     <section class="editor" aria-label="Participantes">
-      <div id="picker" class="picker" hidden>
-        <p class="eyebrow">Turno de elección</p>
-        <h2 id="pickerTitle">Elige compañero</h2>
-        <p id="pickerHint">Elige un nombre o haz clic en su segmento de la ruleta.</p>
-        <div class="timer" aria-live="assertive">
-          <div id="timerNumber" class="time">15</div>
-          <div class="bar-track" aria-hidden="true"><div id="timerBar" class="bar-fill"></div></div>
+      <div id="picker" class="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" aria-describedby="pickerHint" hidden>
+        <div class="picker-card">
+          <p class="eyebrow">Turno de elección</p>
+          <h2 id="pickerTitle">Elige compañero</h2>
+          <p id="pickerHint">Elige un nombre o haz clic en su segmento de la ruleta.</p>
+          <div class="timer" aria-live="assertive">
+            <div id="timerNumber" class="time">15</div>
+            <div class="bar-track" aria-hidden="true"><div id="timerBar" class="bar-fill"></div></div>
+          </div>
+          <div id="choices" class="choices"></div>
         </div>
-        <div id="choices" class="choices"></div>
       </div>
 
       <div class="editor-body">
@@ -59,12 +61,32 @@
           <h2>Participantes</h2>
           <span id="countLabel">0 participantes</span>
         </div>
+        <div class="settings" aria-label="Opciones de la ruleta">
+          <label for="spinSpeedSelect">
+            Velocidad de ruleta
+            <select id="spinSpeedSelect">
+              <option value="slow">Lenta</option>
+              <option value="normal" selected>Normal</option>
+              <option value="fast">Rápida</option>
+            </select>
+          </label>
+          <div class="time-setting">
+            <label for="choiceTimeNumber">Tiempo para elegir</label>
+            <div class="time-controls">
+              <input id="choiceTimeNumber" type="number" min="1" max="999" step="1" value="15" aria-label="Número de tiempo">
+              <select id="choiceTimeUnit" aria-label="Unidad de tiempo">
+                <option value="seconds" selected>Segundos</option>
+                <option value="minutes">Minutos</option>
+                <option value="hours">Horas</option>
+              </select>
+            </div>
+          </div>
+        </div>
         <textarea id="names" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Lista de participantes, un nombre por línea" placeholder="Ana&#10;Luis&#10;Beatriz&#10;Carlos"></textarea>
         <p id="oddNote" class="odd-note" hidden>Número impar: una persona quedará sin pareja.</p>
         <div class="row">
           <button type="button" id="shuffleBtn" class="secondary">Mezclar</button>
           <button type="button" id="sortBtn" class="secondary">Ordenar</button>
-          <button type="button" id="sampleBtn" class="secondary">Ejemplo</button>
         </div>
         <button type="button" id="spinSide" class="primary">Girar</button>
         <p class="hint">Un nombre por línea. También puedes pegar una lista separada por comas. Clic en la ruleta o Ctrl+Enter para girar.</p>
@@ -101,7 +123,7 @@
 
   <footer>
     Quien sale en la ruleta es el participante 1 y elige al participante 2.
-    Si no hay elección en 15 segundos, la página arma el dúo al azar.
+    Si no hay elección en <span id="choiceTimeFooter">15 segundos</span>, la página arma el dúo al azar.
   </footer>
 
   <script src="js/app.js"></script>

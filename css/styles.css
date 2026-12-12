@@ -25,7 +25,9 @@ body {
     var(--bg);
 }
 
-button, textarea { font: inherit; }
+body.is-picking { overflow: hidden; }
+
+button, textarea, input, select { font: inherit; }
 
 button {
   cursor: pointer;
@@ -42,6 +44,16 @@ textarea:focus-visible {
 }
 
 button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -228,7 +240,6 @@ canvas {
   border-radius: 20px;
   box-shadow: var(--shadow);
   min-height: 560px;
-  overflow: hidden;
 }
 
 .editor-body {
@@ -250,6 +261,58 @@ canvas {
 #countLabel {
   color: var(--muted);
   font-size: 0.92rem;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.settings select {
+  width: 100%;
+  padding: 9px 32px 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.time-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.time-controls {
+  display: grid;
+  grid-template-columns: minmax(64px, 0.7fr) minmax(108px, 1.3fr);
+  gap: 8px;
+}
+
+.time-controls input,
+.time-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
 }
 
 textarea {
@@ -282,21 +345,36 @@ textarea {
 .hint { font-size: 0.88rem; }
 
 .picker {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  background:
-    linear-gradient(180deg, rgba(61, 220, 151, 0.08), transparent 90px),
-    var(--panel);
-  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
 }
 
 .picker[hidden] { display: none; }
 
-.editor.is-picking .editor-body { display: none; }
+.picker-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(900px, 100%);
+  max-height: calc(100vh - 32px);
+  padding: 18px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(61, 220, 151, 0.08), transparent 90px),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
 
-.editor.is-picking .picker { flex: 1; }
+.editor.is-picking .editor-body { display: none; }
 
 .eyebrow {
   margin: 0;
@@ -345,11 +423,11 @@ textarea {
 
 .choices {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(var(--choice-columns, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--choice-rows, 1), minmax(0, 1fr));
   gap: 8px;
-  max-height: 360px;
-  overflow: auto;
-  padding-right: 2px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .choice {
@@ -357,12 +435,16 @@ textarea {
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 0;
   text-align: left;
   background: #101820;
   color: var(--text);
   border: 1px solid var(--line);
-  padding: 12px;
+  padding: 8px 10px;
+  overflow: hidden;
 }
+
+.choice > span:last-child { overflow-wrap: anywhere; }
 
 .choice:hover:not(:disabled),
 .choice:focus-visible {
@@ -467,6 +549,7 @@ footer {
   .teams { margin-left: 16px; margin-right: 16px; }
   .teams-head { flex-direction: column; }
   textarea { min-height: 180px; }
+  .settings { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
