@@ -24,7 +24,7 @@
   </header>
 
   <ol class="steps">
-    <li>Escribe los participantes.</li>
+    <li>Escribe los jugadores.</li>
     <li>Gira la ruleta.</li>
     <li id="choiceTimeStep">Esa persona elige en 15 segundos.</li>
     <li>Se forma el dúo y se repite.</li>
@@ -33,16 +33,16 @@
   <main class="layout">
     <section class="wheel-panel" aria-label="Ruleta">
       <div class="wheel-wrap" id="wheelWrap">
-        <canvas id="wheel" width="640" height="640">Ruleta de participantes</canvas>
+        <canvas id="wheel" width="640" height="640">Ruleta de jugadores</canvas>
         <div class="pointer" aria-hidden="true"></div>
         <button type="button" id="hub" class="hub" title="Girar (Ctrl+Enter)">
           <span id="hubLabel">GIRAR</span>
         </button>
       </div>
-      <p id="status" class="status" aria-live="polite">Escribe los participantes, uno por línea.</p>
+      <p id="status" class="status" aria-live="polite">Escribe los jugadores, uno por línea.</p>
     </section>
 
-    <section class="editor" aria-label="Participantes">
+    <section class="editor" aria-label="Jugadores">
       <div id="picker" class="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" aria-describedby="pickerHint" hidden>
         <div class="picker-card">
           <p class="eyebrow">Turno de elección</p>
@@ -58,8 +58,8 @@
 
       <div class="editor-body">
         <div class="editor-head">
-          <h2>Participantes</h2>
-          <span id="countLabel">0 participantes</span>
+          <h2>Jugadores</h2>
+          <span id="countLabel">0 jugadores</span>
         </div>
         <div class="settings" aria-label="Opciones de la ruleta">
           <label for="spinSpeedSelect">
@@ -82,7 +82,7 @@
             </div>
           </div>
         </div>
-        <textarea id="names" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Lista de participantes, un nombre por línea" placeholder="Ana&#10;Luis&#10;Beatriz&#10;Carlos"></textarea>
+        <textarea id="names" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Lista de jugadores, un nombre por línea" placeholder="Jugador 1&#10;Jugador 2&#10;Jugador 3&#10;Jugador 4"></textarea>
         <p id="oddNote" class="odd-note" hidden>Número impar: una persona quedará sin pareja.</p>
         <div class="row">
           <button type="button" id="shuffleBtn" class="secondary">Mezclar</button>
@@ -112,7 +112,7 @@
         <thead>
           <tr>
             <th scope="col">#</th>
-            <th scope="col">Participante 1 x Participante 2</th>
+            <th scope="col">Jugador 1 x Jugador 2</th>
             <th scope="col">Elección</th>
           </tr>
         </thead>
@@ -122,7 +122,7 @@
   </section>
 
   <footer>
-    Quien sale en la ruleta es el participante 1 y elige al participante 2.
+    Quien sale en la ruleta es el jugador 1 y elige al jugador 2.
     Si no hay elección en <span id="choiceTimeFooter">15 segundos</span>, la página arma el dúo al azar.
   </footer>
 

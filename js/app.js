@@ -208,7 +208,7 @@
       ctx.font = "600 22px Outfit, Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Agrega participantes", 0, logicalSize * 0.18);
+      ctx.fillText("Agrega jugadores", 0, logicalSize * 0.18);
       ctx.restore();
       return;
     }
@@ -307,7 +307,7 @@
     else hubLabel.textContent = "GIRAR";
 
     const n = remaining.length;
-    countLabel.textContent = n === 1 ? "1 participante" : `${n} participantes`;
+    countLabel.textContent = n === 1 ? "1 jugador" : `${n} jugadores`;
   }
 
   function renderTeams() {
@@ -464,7 +464,7 @@
   function spin() {
     if (isLocked() || remaining.length < 2) {
       if (!isLocked() && remaining.length < 2) {
-        setStatus("Hacen falta al menos 2 participantes en la ruleta.");
+        setStatus("Hacen falta al menos 2 jugadores en la ruleta.");
       }
       return;
     }
@@ -661,7 +661,7 @@
   function clearAll() {
     if (isLocked()) return;
     if (remaining.length === 0 && teams.length === 0) return;
-    const ok = window.confirm("¿Borrar participantes y equipos?");
+    const ok = window.confirm("¿Borrar jugadores y equipos?");
     if (!ok) return;
     remaining = [];
     teams = [];
@@ -729,8 +729,8 @@
     remaining = parseNames(namesInput.value);
     highlightIndex = -1;
     if (remaining.length >= 2) setStatus("Clic en la ruleta o Ctrl+Enter para girar.");
-    else if (remaining.length === 0) setStatus("Escribe los participantes, uno por línea.");
-    else setStatus("Agrega al menos un participante más.");
+    else if (remaining.length === 0) setStatus("Escribe los jugadores, uno por línea.");
+    else setStatus("Agrega al menos un jugador más.");
     refresh();
   }
 
