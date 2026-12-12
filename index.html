@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruleta Draft</title>
+  <meta name="description" content="Ruleta para armar dúos al estilo draft. Quien sale elige compañero en 15 segundos.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>Ruleta Draft</h1>
+        <p>Quien sale en la ruleta elige a su pareja.</p>
+      </div>
+    </div>
+    <button type="button" id="soundBtn" class="secondary" aria-pressed="true">Con sonido</button>
+  </header>
+
+  <ol class="steps">
+    <li>Escribe los participantes.</li>
+    <li>Gira la ruleta.</li>
+    <li>Esa persona elige en 15 segundos.</li>
+    <li>Se forma el dúo y se repite.</li>
+  </ol>
+
+  <main class="layout">
+    <section class="wheel-panel" aria-label="Ruleta">
+      <div class="wheel-wrap" id="wheelWrap">
+        <canvas id="wheel" width="640" height="640">Ruleta de participantes</canvas>
+        <div class="pointer" aria-hidden="true"></div>
+        <button type="button" id="hub" class="hub" title="Girar (Ctrl+Enter)">
+          <span id="hubLabel">GIRAR</span>
+        </button>
+      </div>
+      <p id="status" class="status" aria-live="polite">Escribe los participantes, uno por línea.</p>
+    </section>
+
+    <section class="editor" aria-label="Participantes">
+      <div id="picker" class="picker" hidden>
+        <p class="eyebrow">Turno de elección</p>
+        <h2 id="pickerTitle">Elige compañero</h2>
+        <p id="pickerHint">Elige un nombre o haz clic en su segmento de la ruleta.</p>
+        <div class="timer" aria-live="assertive">
+          <div id="timerNumber" class="time">15</div>
+          <div class="bar-track" aria-hidden="true"><div id="timerBar" class="bar-fill"></div></div>
+        </div>
+        <div id="choices" class="choices"></div>
+      </div>
+
+      <div class="editor-body">
+        <div class="editor-head">
+          <h2>Participantes</h2>
+          <span id="countLabel">0 participantes</span>
+        </div>
+        <textarea id="names" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Lista de participantes, un nombre por línea" placeholder="Ana&#10;Luis&#10;Beatriz&#10;Carlos"></textarea>
+        <p id="oddNote" class="odd-note" hidden>Número impar: una persona quedará sin pareja.</p>
+        <div class="row">
+          <button type="button" id="shuffleBtn" class="secondary">Mezclar</button>
+          <button type="button" id="sortBtn" class="secondary">Ordenar</button>
+          <button type="button" id="sampleBtn" class="secondary">Ejemplo</button>
+        </div>
+        <button type="button" id="spinSide" class="primary">Girar</button>
+        <p class="hint">Un nombre por línea. También puedes pegar una lista separada por comas. Clic en la ruleta o Ctrl+Enter para girar.</p>
+        <button type="button" id="clearBtn" class="ghost">Limpiar lista</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="teams" aria-label="Equipos">
+    <div class="teams-head">
+      <div>
+        <h2>Equipos</h2>
+        <p id="summary">Los dúos aparecen aquí</p>
+      </div>
+      <div class="row">
+        <button type="button" id="undoBtn" class="secondary">Deshacer</button>
+        <button type="button" id="resetBtn" class="secondary">Reiniciar draft</button>
+        <button type="button" id="copyBtn" class="secondary">Copiar</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Participante 1 x Participante 2</th>
+            <th scope="col">Elección</th>
+          </tr>
+        </thead>
+        <tbody id="teamsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Quien sale en la ruleta es el participante 1 y elige al participante 2.
+    Si no hay elección en 15 segundos, la página arma el dúo al azar.
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
